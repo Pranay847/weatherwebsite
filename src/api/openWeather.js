@@ -11,7 +11,11 @@ export async function fetchWeatherData(city, desiredUnits = 'metric', apiKey) {
 
   if (!curRes.ok) {
     const err = await curRes.json().catch(() => ({}));
-    throw new Error(err.message || 'City not found');
+    const error = new Error(err.message || (curRes.status === 404 ? 'City not found' : 'Failed to fetch weather'));
+    // Lets the UI suggest another city only when the city was the problem,
+    // not for a bad API key (401), rate limiting (429) or a server error.
+    error.notFound = curRes.status === 404;
+    throw error;
   }
 
   const curData = await curRes.json();

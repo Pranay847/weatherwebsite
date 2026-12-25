@@ -53,7 +53,8 @@ function App() {
       }
     } catch (err) {
       if (requestId !== requestIdRef.current) return;
-      setError(err.message || 'Failed to fetch weather');
+      const message = err.message || 'Failed to fetch weather';
+      setError(err.notFound ? `${message}. Try another city.` : message);
     } finally {
       if (requestId === requestIdRef.current) setLoading(false);
     }
@@ -145,7 +146,7 @@ function App() {
 
           {loading && <div className="loading-row"><CircularProgress size={28} /></div>}
 
-          {error && <div className="error">{error}. Try another city.</div>}
+          {error && <div className="error">{error}</div>}
         </div>
 
         {weather && (
