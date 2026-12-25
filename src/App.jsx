@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
 import { TextField, Button, CircularProgress } from '@mui/material';
 import '@mui/material/styles';
@@ -21,6 +21,9 @@ function App() {
   const [forecast, setForecast] = useState(null);
   const [units, setUnits] = useState('metric');
   const [history, setHistory] = useState([]);
+  // Incremented per search so a slow, superseded response can't overwrite
+  // the result (or clear the spinner) of the search the user made last.
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     setHistory(loadHistory());
@@ -32,12 +35,14 @@ function App() {
       setError('Missing OpenWeather API key. Add VITE_OPENWEATHER_KEY to .env');
       return;
     }
+    const requestId = ++requestIdRef.current;
     setLoading(true);
     setError(null);
     setWeather(null);
     setForecast(null);
     try {
       const { curData, foreData } = await fetchWeatherData(city, desiredUnits, API_KEY);
+      if (requestId !== requestIdRef.current) return;
       setWeather(curData);
       setForecast(foreData);
       try {
@@ -47,9 +52,10 @@ function App() {
         // ignore history errors
       }
     } catch (err) {
+      if (requestId !== requestIdRef.current) return;
       setError(err.message || 'Failed to fetch weather');
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) setLoading(false);
     }
   }
 
