@@ -74,6 +74,8 @@ function App() {
   const suggestions = ['New York', 'London', 'Tokyo', 'Mumbai', 'Sydney'];
 
   const unitSymbol = units === 'metric' ? '°C' : '°F';
+  // OpenWeather reports wind in m/s for metric but mph for imperial.
+  const windUnit = units === 'metric' ? 'm/s' : 'mph';
 
   return (
     <div className="app-root">
@@ -156,7 +158,7 @@ function App() {
                 <h2>{weather.name}, {weather.sys?.country}</h2>
                 <div className="temp">{Math.round(weather.main.temp)}{unitSymbol}</div>
                 <div className="desc">{weather.weather?.[0]?.description}</div>
-                <div className="meta">Humidity: {weather.main.humidity}% · Wind: {weather.wind.speed} m/s</div>
+                <div className="meta">Humidity: {weather.main.humidity}% · Wind: {weather.wind.speed} {windUnit}</div>
               </div>
             </div>
 
